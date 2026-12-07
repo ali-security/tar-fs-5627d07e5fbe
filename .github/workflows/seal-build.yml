@@ -1,0 +1,25 @@
+name: seal-build
+on:
+  workflow_dispatch:
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+      - name: Pack
+        run: |
+          # Publish the upstream .travis.yml (it ships in the tarball) and keep this workflow out of it.
+          printf 'language: node_js\nnode_js:\n  - 8\n  - 10\n  - 12\n  - 14\n' > .travis.yml
+          rm -rf .github
+          npm --version
+          npm pack
+          tar tzf tar-fs-2.1.4.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tar-fs-2.1.4
+          path: tar-fs-2.1.4.tgz
